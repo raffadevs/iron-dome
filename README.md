@@ -1,6 +1,6 @@
-# escudo-web
+# Iron Dome
 
-[![CI](https://github.com/raffadevs/escudo-web/actions/workflows/ci.yml/badge.svg)](https://github.com/raffadevs/escudo-web/actions/workflows/ci.yml)
+[![CI](https://github.com/raffadevs/iron-dome/actions/workflows/ci.yml/badge.svg)](https://github.com/raffadevs/iron-dome/actions/workflows/ci.yml)
 ![Java 17](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.3-6db33f)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42b883)
@@ -9,7 +9,7 @@
 **Uma camada de proteção que se coloca na frente de qualquer aplicação web, sem mexer no
 código dela, e um harness que ataca a aplicação para provar que a proteção funciona.**
 
-![Painel do escudo-web](docs/painel.png)
+![Painel do Iron Dome](docs/painel.png)
 
 ## O que resolve
 
@@ -21,6 +21,21 @@ código dela, e um harness que ataca a aplicação para provar que a proteção 
 | Força bruta e credential stuffing no login | Limite de taxa por IP e por rota, e banimento automático de quem insiste |
 | Erro que mostra stack trace, versão do servidor e source maps | Respostas "limpas": sem pistas de tecnologia, sem código-fonte original |
 | "Como provo que estamos protegidos?" | O harness ataca antes e depois do escudo e gera um relatório comparativo |
+
+## Documentação
+
+A pasta [`docs/`](docs/README.md) traz a arquitetura completa, organizada pelo **arc42**, com
+diagramas no **C4 model** e descrição conforme a **ISO/IEC/IEEE 42010**:
+
+| | |
+|---|---|
+| **Arquitetura** | [12 seções arc42](docs/README.md#arquitetura-arc42): contexto, containers, componentes, classes, 8 cenários de execução, implantação, conceitos transversais, qualidade, riscos |
+| **Decisões** | [10 ADRs](docs/adr/README.md) com contexto, opções e consequências |
+| **Normas** | [Conformidade](docs/normas/conformidade.md) com ISO/IEC 25010:2023, ISO/IEC 27001:2022, OWASP Top 10:2025, OWASP ASVS 5.0, NIST e RFCs |
+| **Segurança** | [Modelo de ameaças](docs/normas/modelo-de-ameacas.md) com DFD, fronteiras de confiança, STRIDE e CWE |
+| **Uso** | [Início rápido](docs/guias/inicio-rapido.md), [exemplos de uso](docs/guias/exemplos-de-uso.md), [referência da API e do protocolo](docs/guias/referencia-api.md), [operação](docs/guias/operacao.md) |
+| **Extensão** | [Como criar regras, ataques e defesas](docs/guias/estendendo.md) |
+| **Evolução** | [Potencial arquitetural](docs/evolucao/potencial-arquitetural.md): plano de controle, escala horizontal, sidecar, SPI de plugins |
 
 ## Arquitetura
 
@@ -130,7 +145,7 @@ vetor oficial da RFC 5869.
 - **Auditoria à prova de adulteração:** cada evento guarda o hash do anterior. Mudar ou
   apagar um registro quebra a cadeia, e `GET /__escudo/admin/auditoria/verificar` aponta o
   primeiro registro adulterado.
-- **Respostas de bloqueio** em RFC 7807 com só um número de incidente: o atacante não fica
+- **Respostas de bloqueio** em RFC 9457 (`problem+json`) com só um número de incidente: o atacante não fica
   sabendo qual regra o pegou, e o suporte encontra o evento pelo número.
 
 ## O harness
@@ -142,13 +157,13 @@ java -jar escudo-harness.jar \
   --token-admin "$ESCUDO_ADMIN_TOKEN" --saida relatorio
 ```
 
-São 22 ataques em quatro categorias:
+São 22 ataques em quatro categorias, classificados pelo **OWASP Top 10:2025**:
 
 | Categoria | Ataques |
 |---|---|
-| Injeção (OWASP A03) | SQL injection por UNION, tautologia, comentário inline e codificação dupla; XSS com script, handler de evento e largura total; path traversal; command injection; Log4Shell; scanner identificado |
-| Exposição e engenharia reversa (A05) | Source map exposto, stack trace no erro, cabeçalhos de versão, cabeçalhos de defesa ausentes |
-| Abuso de API (A01, A04, A07, A08) | API chamada sem o frontend, replay, corpo adulterado, cliente clonado com chave inventada, invalid curve, sessão usada por outro cliente |
+| Injeção (A05, A01, A03, A02) | SQL injection por UNION, tautologia, comentário inline e codificação dupla; XSS com script, handler de evento e largura total; path traversal; command injection; Log4Shell; scanner identificado |
+| Exposição e engenharia reversa (A02, A10) | Source map exposto, stack trace no erro, cabeçalhos de versão, cabeçalhos de defesa ausentes |
+| Abuso de API (A01, A04, A06, A07, A08) | API chamada sem o frontend, replay, corpo adulterado, cliente clonado com chave inventada, invalid curve, sessão usada por outro cliente |
 | Força bruta (A07) | Dicionário de 30 senhas no login |
 
 O critério é por **evidência**: um caso só é marcado como `VULNERÁVEL` quando a resposta
@@ -227,12 +242,13 @@ Tudo em [`application.yml`](escudo-proxy/src/main/resources/application.yml), no
 ## Estrutura
 
 ```
-escudo-web/
+iron-dome/
 ├── escudo-proxy/      proxy reverso (waf, canal, limite, reputacao, auditoria, cabecalhos, proxy, admin)
 ├── escudo-harness/    harness de ataques (nucleo, suites, relatorio)
 ├── app-alvo/          aplicação vulnerável de propósito
 ├── frontend/          Vue 3 + plugins de build (ofuscação, SRI)
 ├── .github/workflows/ CI: testes, build e harness como portão de qualidade
+├── docs/              arquitetura (arc42 + C4), ADRs, normas, guias e evolução
 ├── docker-compose.yml laboratório completo
 └── SECURITY.md        uso responsável e limites do que o escudo promete
 ```
