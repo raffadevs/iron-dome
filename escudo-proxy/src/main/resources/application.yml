@@ -1,0 +1,60 @@
+server:
+  port: ${PORTA:8080}
+  # Não expõe versão do Tomcat nem stack trace em erros do próprio escudo.
+  server-header: ""
+  error:
+    include-stacktrace: never
+    include-message: never
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: escudo-proxy
+  web:
+    resources:
+      add-mappings: false
+
+escudo:
+  upstream: ${ESCUDO_UPSTREAM:http://localhost:8081}
+  confiar-x-forwarded-for: ${ESCUDO_CONFIAR_XFF:false}
+  corpo-max-bytes: 1048576
+
+  waf:
+    habilitado: true
+    limiar: 5
+    modo: BLOQUEAR          # MONITORAR só registra, útil para calibrar antes de ligar em produção
+
+  limite:
+    capacidade-global: 120
+    recarga-por-segundo-global: 20
+    rotas:
+      - padrao: /login
+        capacidade: 5
+        recarga-por-minuto: 5
+      - padrao: /__escudo/canal/handshake
+        capacidade: 10
+        recarga-por-minuto: 10
+
+  reputacao:
+    limiar-banimento: 30
+    janela: 10m
+    duracao-banimento: 15m
+
+  canal:
+    rotas-protegidas:
+      - /api/**
+    janela-tempo: 30s
+    validade-sessao: 15m
+    vincular-user-agent: true
+
+  admin:
+    token: ${ESCUDO_ADMIN_TOKEN:}
+
+  respostas:
+    mascarar-erros: true
+    bloquear-source-maps: true
+
+logging:
+  level:
+    escudo.auditoria: WARN
