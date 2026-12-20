@@ -1,0 +1,22 @@
+# Java / Maven
+target/
+*.class
+*.log
+
+# Node
+node_modules/
+frontend/dist/
+
+# Saídas do harness
+relatorio/
+
+# IDEs e SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Segredos
+.env
+*.pem
+*.p12
