@@ -1,0 +1,62 @@
+# Laboratório completo:
+#   ESCUDO_ADMIN_TOKEN=$(openssl rand -hex 24) docker compose up --build
+#   painel:  http://localhost:5173
+#   ataque:  docker compose --profile ataque run --rm harness
+#
+# Todas as portas ficam presas a 127.0.0.1: a app-alvo é vulnerável de propósito.
+
+services:
+  app-alvo:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args: { MODULO: app-alvo }
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+    ports:
+      - "127.0.0.1:8081:8081"
+
+  escudo:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args: { MODULO: escudo-proxy }
+    environment:
+      ESCUDO_UPSTREAM: http://app-alvo:8081
+      ESCUDO_ADMIN_TOKEN: ${ESCUDO_ADMIN_TOKEN:?defina ESCUDO_ADMIN_TOKEN, ex. com openssl rand -hex 24}
+      # O painel chega pelo nginx, que sobrescreve X-Forwarded-For com o IP real.
+      ESCUDO_CONFIAR_XFF: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [app-alvo]
+    read_only: true
+    tmpfs: [/tmp]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on: [escudo]
+
+  harness:
+    profiles: [ataque]
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args: { MODULO: escudo-harness }
+    command:
+      - --alvo
+      - http://app-alvo:8081
+      - --rotulo
+      - Direto
+      - --alvo
+      - http://escudo:8080
+      - --rotulo
+      - Com escudo
+      - --token-admin
+      - ${ESCUDO_ADMIN_TOKEN}
+      - --saida
+      - /relatorio
+    volumes:
+      - ./relatorio:/relatorio
+    depends_on: [escudo]

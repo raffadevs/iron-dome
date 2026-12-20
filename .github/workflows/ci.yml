@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Java 17)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Compilar e testar
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: |
+            escudo-proxy/target/escudo-proxy-*.jar
+            app-alvo/target/app-alvo-*.jar
+            escudo-harness/target/escudo-harness-*.jar
+          retention-days: 3
+
+  frontend:
+    name: Frontend (Vue 3)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Build não pode conter source maps
+        run: test -z "$(find dist -name '*.map')"
+      - name: Todo script e CSS precisa ter SRI
+        run: |
+          total=$(grep -cE '<(script|link)[^>]+(src|href)="/assets/' dist/index.html)
+          com_sri=$(grep -cE '<(script|link)[^>]+integrity="sha384-' dist/index.html)
+          echo "tags: $total, com SRI: $com_sri"
+          test "$total" -eq "$com_sri"
+
+  # O harness como portão de qualidade: sobe a aplicação vulnerável e o escudo, ataca os
+  # dois e quebra o build se algum ataque passar pelo escudo.
+  ataque:
+    name: Harness de ataques
+    needs: backend
+    runs-on: ubuntu-latest
+    env:
+      ESCUDO_ADMIN_TOKEN: ${{ github.run_id }}-${{ github.run_attempt }}-token-de-ci
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: jars
+      - name: Subir app-alvo e escudo
+        run: |
+          nohup java -jar app-alvo/target/app-alvo-*.jar > app-alvo.log 2>&1 &
+          nohup java -jar escudo-proxy/target/escudo-proxy-*.jar > escudo.log 2>&1 &
+          for porta in 8081 8080; do
+            for i in $(seq 1 60); do
+              curl -s -o /dev/null "http://localhost:$porta/" && break
+              sleep 1
+            done
+          done
+      - name: Atacar (direto x com escudo)
+        run: |
+          java -jar escudo-harness/target/escudo-harness-*.jar \
+            --alvo http://localhost:8081 --rotulo Direto \
+            --alvo http://localhost:8080 --rotulo "Com escudo" \
+            --token-admin "$ESCUDO_ADMIN_TOKEN" \
+            --saida relatorio --falhar-se-vulneravel
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-de-ataques
+          path: |
+            relatorio/
+            *.log
