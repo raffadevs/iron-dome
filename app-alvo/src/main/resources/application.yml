@@ -1,0 +1,19 @@
+server:
+  # Só aceita conexões da própria máquina: esta aplicação é vulnerável de propósito.
+  address: 127.0.0.1
+  port: ${PORTA:8081}
+  error:
+    # VULNERÁVEL de propósito: expõe stack trace e mensagem de erro.
+    include-stacktrace: always
+    include-message: always
+
+spring:
+  application:
+    name: app-alvo
+  datasource:
+    url: jdbc:h2:mem:alvo;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
