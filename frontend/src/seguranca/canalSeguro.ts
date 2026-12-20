@@ -12,7 +12,7 @@
  */
 
 export const HANDSHAKE = '/__escudo/canal/handshake'
-const INFO_HKDF = 'escudo-web/v1/hmac|'
+const INFO_HKDF = 'iron-dome/v1/hmac|'
 
 /** Bytes num ArrayBuffer comum: é o que a Web Crypto aceita. */
 export type Bytes = Uint8Array<ArrayBuffer>

@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Escudo-web: proxy reverso que fica na frente de qualquer aplicação web e a protege
+ * Iron Dome: proxy reverso que fica na frente de qualquer aplicação web e a protege
  * sem exigir mudanças no código dela.
  */
 @SpringBootApplication

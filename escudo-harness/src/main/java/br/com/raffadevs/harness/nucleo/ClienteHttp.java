@@ -14,7 +14,7 @@ import java.util.Map;
 /** Cliente HTTP do harness. Não segue redirecionamentos, para enxergar a resposta real do alvo. */
 public class ClienteHttp {
 
-    public static final String USER_AGENT = "escudo-harness/1.0 (+https://github.com/raffadevs/escudo-web)";
+    public static final String USER_AGENT = "escudo-harness/1.0 (+https://github.com/raffadevs/iron-dome)";
 
     private final String base;
     private final HttpClient http;

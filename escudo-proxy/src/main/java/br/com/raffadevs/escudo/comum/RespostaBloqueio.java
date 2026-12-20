@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Registra o evento na auditoria e responde no formato RFC 7807 (application/problem+json).
+ * Registra o evento na auditoria e responde no formato RFC 9457, sucessora da RFC 7807 (application/problem+json).
  * A resposta traz só um número de incidente, nunca qual regra disparou: o atacante não
  * aprende o que precisa mudar no payload, e o suporte acha o evento pelo número.
  */

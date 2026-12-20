@@ -23,7 +23,7 @@ const VETOR_JAVA = {
   corpo: '{"produtoId":1}',
   canonico:
     'POST\n/api/protegido/pedidos?x=1\n1766253600000\nAAAAAAAAAAAAAAAAAAAAAA\naW47I2DeVyNM67ZmgBedYMWDYtI6f1BWLVFWpF3Ud9M=',
-  assinatura: 'KBQcFrmXBxXnZGwo4b8INu1YYaQ8LrvY39E3EXT6IBY=',
+  assinatura: 'ufgqi4RZCpF9BtzH5QF+aICVaOzXILOXDxM0f+tK5uE=',
 }
 
 describe('compatibilidade com o backend Java', () => {

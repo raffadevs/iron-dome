@@ -59,7 +59,7 @@ public class ClienteCanal {
         ka.doPhase(importar(Base64.getDecoder().decode(chaveServidor)), true);
         this.sessaoId = sessao;
         this.chaveHmac = hkdf(ka.generateSecret(), Base64.getDecoder().decode(sal),
-                ("escudo-web/v1/hmac|" + sessao).getBytes(StandardCharsets.UTF_8));
+                ("iron-dome/v1/hmac|" + sessao).getBytes(StandardCharsets.UTF_8));
         return true;
     }
 

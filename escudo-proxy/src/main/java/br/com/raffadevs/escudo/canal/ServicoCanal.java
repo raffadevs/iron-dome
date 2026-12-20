@@ -37,7 +37,7 @@ public class ServicoCanal {
     public static final String CAB_TEMPO = "X-Escudo-Timestamp";
     public static final String CAB_NONCE = "X-Escudo-Nonce";
     public static final String CAB_ASSINATURA = "X-Escudo-Assinatura";
-    static final String INFO_HKDF = "escudo-web/v1/hmac|";
+    static final String INFO_HKDF = "iron-dome/v1/hmac|";
     static final int MAX_SESSOES = 100_000;
 
     private final EscudoProperties.Canal config;

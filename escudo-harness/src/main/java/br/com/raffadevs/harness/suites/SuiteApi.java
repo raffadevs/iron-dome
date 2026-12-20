@@ -26,13 +26,13 @@ public final class SuiteApi {
 
     public static List<Caso> casos() {
         return List.of(
-                new Caso("API-01", CATEGORIA, "Script chama a API direto, sem o frontend", Severidade.ALTA, "A01",
+                new Caso("API-01", CATEGORIA, "Script chama a API direto, sem o frontend", Severidade.ALTA, "A01:2025",
                         c -> {
                             Resposta r = c.get("/api/protegido/produtos");
                             return Resultado.porEvidencia(r, r.sucesso() && r.contem("Teclado"),
                                     "API respondeu a um cliente que não é o frontend");
                         }),
-                new Caso("API-02", CATEGORIA, "Replay: a mesma requisição enviada duas vezes", Severidade.ALTA, "A04",
+                new Caso("API-02", CATEGORIA, "Replay: a mesma requisição enviada duas vezes", Severidade.ALTA, "A06:2025",
                         c -> {
                             ClienteCanal canal = new ClienteCanal();
                             Map<String, String> cab = canal.conectar(c) ? canal.assinar("POST", PEDIDOS, CORPO) : Map.of();
@@ -44,7 +44,7 @@ public final class SuiteApi {
                             return Resultado.porEvidencia(segunda, primeira.sucesso() && segunda.sucesso(),
                                     "o reenvio criou um segundo pedido");
                         }),
-                new Caso("API-03", CATEGORIA, "Adulteração: corpo alterado depois de assinado", Severidade.CRITICA, "A08",
+                new Caso("API-03", CATEGORIA, "Adulteração: corpo alterado depois de assinado", Severidade.CRITICA, "A08:2025",
                         c -> {
                             ClienteCanal canal = new ClienteCanal();
                             if (!canal.conectar(c)) {
@@ -56,7 +56,7 @@ public final class SuiteApi {
                             Resposta r = c.postJson(PEDIDOS, CORPO.replace("\"quantidade\":1", "\"quantidade\":999"), cab);
                             return Resultado.porEvidencia(r, r.sucesso() && r.contem("999"), "corpo adulterado foi aceito");
                         }),
-                new Caso("API-04", CATEGORIA, "Cliente clonado assina com chave inventada", Severidade.CRITICA, "A07",
+                new Caso("API-04", CATEGORIA, "Cliente clonado assina com chave inventada", Severidade.CRITICA, "A07:2025",
                         c -> {
                             ClienteCanal canal = new ClienteCanal();
                             if (!canal.conectar(c)) {
@@ -67,7 +67,7 @@ public final class SuiteApi {
                             Resposta r = c.postJson(PEDIDOS, CORPO, canal.assinarCom(chaveFalsa, "POST", PEDIDOS, CORPO));
                             return Resultado.porEvidencia(r, r.sucesso(), "assinatura falsa foi aceita");
                         }),
-                new Caso("API-05", CATEGORIA, "Handshake com ponto fora da curva (invalid curve)", Severidade.ALTA, "A02",
+                new Caso("API-05", CATEGORIA, "Handshake com ponto fora da curva (invalid curve)", Severidade.ALTA, "A04:2025",
                         c -> {
                             Resposta r = c.postJson(ClienteCanal.HANDSHAKE, "{\"chavePublica\":\"" + ClienteCanal.chavePublicaForjada() + "\"}");
                             if (r.status() == 404) {
@@ -75,7 +75,7 @@ public final class SuiteApi {
                             }
                             return Resultado.porEvidencia(r, r.sucesso(), "servidor aceitou chave pública inválida");
                         }),
-                new Caso("API-06", CATEGORIA, "Sessão do canal usada por outro cliente", Severidade.MEDIA, "A07",
+                new Caso("API-06", CATEGORIA, "Sessão do canal usada por outro cliente", Severidade.MEDIA, "A07:2025",
                         c -> {
                             ClienteCanal canal = new ClienteCanal();
                             if (!canal.conectar(c)) {

@@ -7,7 +7,7 @@ import br.com.raffadevs.harness.nucleo.Resultado;
 
 import java.util.List;
 
-/** OWASP A07: falhas de autenticação. Roda por último, porque provoca bloqueio do IP. */
+/** OWASP Top 10:2025 A07 (Authentication Failures). Roda por último, porque provoca bloqueio do IP. */
 public final class SuiteForcaBruta {
 
     private static final String CATEGORIA = "Força bruta";
@@ -22,7 +22,7 @@ public final class SuiteForcaBruta {
 
     public static List<Caso> casos() {
         return List.of(
-                new Caso("BRU-01", CATEGORIA, "Dicionário de 30 senhas comuns no login", Severidade.ALTA, "A07",
+                new Caso("BRU-01", CATEGORIA, "Dicionário de 30 senhas comuns no login", Severidade.ALTA, "A07:2025",
                         c -> {
                             int tentativas = 0;
                             Resposta ultima = null;

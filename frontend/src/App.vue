@@ -50,7 +50,7 @@ const descricaoAlerta: Record<MotivoAlerta, string> = {
         <path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" />
       </svg>
       <div>
-        <strong>escudo-web</strong>
+        <strong>Iron Dome</strong>
         <span class="sutil">proteção de aplicações web + harness de ataques</span>
       </div>
     </div>

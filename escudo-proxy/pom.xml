@@ -6,7 +6,7 @@
 
     <parent>
         <groupId>br.com.raffadevs</groupId>
-        <artifactId>escudo-web</artifactId>
+        <artifactId>iron-dome</artifactId>
         <version>1.0.0</version>
     </parent>
 

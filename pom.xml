@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>br.com.raffadevs</groupId>
-    <artifactId>escudo-web</artifactId>
+    <artifactId>iron-dome</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
-    <name>escudo-web</name>
+    <name>iron-dome</name>
     <description>Escudo de proteção para aplicações web + harness de ataques controlados</description>
 
     <modules>

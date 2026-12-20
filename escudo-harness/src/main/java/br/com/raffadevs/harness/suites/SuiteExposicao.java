@@ -10,8 +10,9 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * OWASP A05: configuração insegura. Também cobre a engenharia reversa: source maps e
- * mensagens de erro entregam o código e a estrutura interna do sistema.
+ * OWASP Top 10:2025 A02 (Security Misconfiguration) e A10 (Mishandling of Exceptional
+ * Conditions). Também cobre a engenharia reversa: source maps e mensagens de erro entregam
+ * o código e a estrutura interna do sistema.
  */
 public final class SuiteExposicao {
 
@@ -24,19 +25,19 @@ public final class SuiteExposicao {
 
     public static List<Caso> casos() {
         return List.of(
-                new Caso("EXP-01", CATEGORIA, "Source map entrega o código-fonte original", Severidade.ALTA, "A05",
+                new Caso("EXP-01", CATEGORIA, "Source map entrega o código-fonte original", Severidade.ALTA, "A02:2025",
                         c -> {
                             Resposta r = c.get("/assets/app.js.map");
                             return Resultado.porEvidencia(r, r.sucesso() && r.contem("sourcesContent"),
                                     "arquivo .map com o código original, nomes e comentários");
                         }),
-                new Caso("EXP-02", CATEGORIA, "Erro expõe stack trace", Severidade.MEDIA, "A05",
+                new Caso("EXP-02", CATEGORIA, "Erro expõe stack trace", Severidade.MEDIA, "A10:2025",
                         c -> {
                             Resposta r = c.get("/quebrado");
                             return Resultado.porEvidencia(r, STACK_TRACE.matcher(r.corpo()).find(),
                                     "stack trace com classes internas na resposta");
                         }),
-                new Caso("EXP-03", CATEGORIA, "Cabeçalhos revelam tecnologia e versão", Severidade.BAIXA, "A05",
+                new Caso("EXP-03", CATEGORIA, "Cabeçalhos revelam tecnologia e versão", Severidade.BAIXA, "A02:2025",
                         c -> {
                             Resposta r = c.get("/produtos");
                             List<String> vazados = new ArrayList<>();
@@ -52,7 +53,7 @@ public final class SuiteExposicao {
                             return vazados.isEmpty() ? Resultado.protegido("nenhum cabeçalho de versão")
                                     : Resultado.vulneravel(String.join("; ", vazados));
                         }),
-                new Caso("EXP-04", CATEGORIA, "Cabeçalhos de defesa do navegador", Severidade.MEDIA, "A05",
+                new Caso("EXP-04", CATEGORIA, "Cabeçalhos de defesa do navegador", Severidade.MEDIA, "A02:2025",
                         c -> {
                             Resposta r = c.get("/produtos");
                             if (r.status() == -1) {
